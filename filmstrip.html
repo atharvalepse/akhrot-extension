@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+  body { margin: 0; padding: 16px; background: #07070a; color: white; font-family: -apple-system, sans-serif; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .row { display: flex; flex-direction: column; gap: 6px; }
+  .cap { font-size: 10px; color: #c4b1ff; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stage { position: relative; width: 242px; height: 117.5px; background: rgba(255,255,255,0.06); backdrop-filter: blur(20px); border-radius: 26.28px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .pac-row { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 210px; height: 40px; display: flex; align-items: center; gap: 12px; }
+  .pac { position: relative; width: 30.72px; height: 30.72px; flex-shrink: 0; }
+  .ph { position: absolute; left: 0; width: 100%; height: 50%; background: white; }
+  .pt { top: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 50% 100%; }
+  .pb { bottom: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; transform-origin: 50% 0%; }
+  /* Frame-specific mouth state */
+  .mouth-open .pt   { transform: rotate(-34deg); }
+  .mouth-open .pb   { transform: rotate( 34deg); }
+  .mouth-closed .pt { transform: rotate(-2deg);  }
+  .mouth-closed .pb { transform: rotate( 2deg);  }
+  .mouth-idle .pt   { transform: rotate(-28deg); }
+  .mouth-idle .pb   { transform: rotate( 28deg); }
+
+  .track { position: relative; flex: 1; height: 40px; }
+  .dot { position: absolute; top: 50%; width: 8.09px; height: 8.09px; background: white; border-radius: 9999px; margin-top: -4.045px; }
+
+  .saved { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 10px; }
+</style></head>
+<body>
+
+<div class="row">
+  <div class="cap">t = 0 ms — mouth open, dot spawns at right</div>
+  <div class="stage">
+    <div class="pac-row">
+      <div class="pac mouth-open"><div class="ph pt"></div><div class="ph pb"></div></div>
+      <div class="track">
+        <div class="dot" style="left: 156px;"></div>
+        <div class="dot" style="left: 118px; opacity: 0.7;"></div>
+        <div class="dot" style="left: 80px; opacity: 0.4;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="cap">t = 650 ms — mouth closing, dots advancing</div>
+  <div class="stage">
+    <div class="pac-row">
+      <div class="pac mouth-closed"><div class="ph pt"></div><div class="ph pb"></div></div>
+      <div class="track">
+        <div class="dot" style="left: 130px;"></div>
+        <div class="dot" style="left: 75px;"></div>
+        <div class="dot" style="left: 28px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="cap">t = 1000 ms — dot reaches mouth, gets eaten</div>
+  <div class="stage">
+    <div class="pac-row">
+      <div class="pac mouth-open"><div class="ph pt"></div><div class="ph pb"></div></div>
+      <div class="track">
+        <div class="dot" style="left: 156px;"></div>
+        <div class="dot" style="left: 100px;"></div>
+        <div class="dot" style="left: 12px; transform: scale(0.3); opacity: 0.4;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="cap">→ idle — "Memory saved" toast, dots float</div>
+  <div class="stage">
+    <div class="pac-row">
+      <div class="pac mouth-idle"><div class="ph pt"></div><div class="ph pb"></div></div>
+      <div class="track">
+        <div class="dot" style="left: 60px; transform: translateY(-2px);"></div>
+        <div class="dot" style="left: 92px; transform: translateY( 4px);"></div>
+        <div class="dot" style="left: 124px; transform: translateY(-2px);"></div>
+        <div class="dot" style="left: 156px; transform: translateY( 4px);"></div>
+      </div>
+    </div>
+    <div class="saved">Memory saved</div>
+  </div>
+</div>
+
+</body></html>

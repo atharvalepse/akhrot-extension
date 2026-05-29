@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pac-Man eat-til-saved test</title>
+<style>
+  body { margin: 0; padding: 24px; background: #07070a; color: white; font-family: -apple-system, sans-serif; display: flex; gap: 18px; flex-wrap: wrap; }
+  .stage {
+    position: relative; width: 242px; height: 117.5px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(20px);
+    border-radius: 26.28px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lbl { font-size: 10px; color: #c4b1ff; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+
+  /* === Pac-Man (copy of the real styles) === */
+  .akhort-pac-row { position: relative; width: 210px; height: 40px; display: flex; align-items: center; gap: 12px; padding-left: 4px; }
+  .akhort-pac { position: relative; width: 30.72px; height: 30.72px; flex-shrink: 0; }
+  .akhort-pac-body { position: relative; width: 100%; height: 100%; }
+  .akhort-pac-half { position: absolute; left: 0; width: 100%; height: 50%; background: white; }
+  .akhort-pac-top    { top: 0;    border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 50% 100%; }
+  .akhort-pac-bottom { bottom: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; transform-origin: 50% 0%; }
+
+  .mode-idle .akhort-pac-top    { animation: top-idle 1.4s ease-in-out infinite; }
+  .mode-idle .akhort-pac-bottom { animation: bot-idle 1.4s ease-in-out infinite; }
+  .mode-saving .akhort-pac-top    { animation: top-saving 0.34s ease-in-out infinite; }
+  .mode-saving .akhort-pac-bottom { animation: bot-saving 0.34s ease-in-out infinite; }
+
+  @keyframes top-idle   { 0%,100% { transform: rotate(-28deg); } 50% { transform: rotate(-4deg); } }
+  @keyframes bot-idle   { 0%,100% { transform: rotate( 28deg); } 50% { transform: rotate( 4deg); } }
+  @keyframes top-saving { 0%,100% { transform: rotate(-34deg); } 50% { transform: rotate(-2deg); } }
+  @keyframes bot-saving { 0%,100% { transform: rotate( 34deg); } 50% { transform: rotate( 2deg); } }
+
+  .akhort-dots-track { position: relative; flex: 1; height: 40px; }
+  .akhort-dot { position: absolute; top: 50%; width: 8.09px; height: 8.09px; background: white; border-radius: 9999px; margin-top: -4.045px; }
+
+  /* Idle dots float */
+  .mode-idle .akhort-dot.i0 { left: 60px;  animation: float-a 2s ease-in-out infinite; }
+  .mode-idle .akhort-dot.i1 { left: 92px;  animation: float-b 2s ease-in-out infinite 0.18s; }
+  .mode-idle .akhort-dot.i2 { left: 124px; animation: float-a 2s ease-in-out infinite 0.36s; }
+  .mode-idle .akhort-dot.i3 { left: 156px; animation: float-b 2s ease-in-out infinite 0.54s; }
+  @keyframes float-a { 0%,100% { transform: translateY(-4px); } 50% { transform: translateY( 0px); } }
+  @keyframes float-b { 0%,100% { transform: translateY( 2px); } 50% { transform: translateY( 6px); } }
+
+  /* Saving — dots stream right→left into the mouth, loop forever */
+  .mode-saving .akhort-dot {
+    animation: eat 1.3s ease-in infinite;
+    will-change: transform, opacity;
+  }
+  .mode-saving .akhort-dot.s0 { animation-delay: 0s; }
+  .mode-saving .akhort-dot.s1 { animation-delay: 0.325s; }
+  .mode-saving .akhort-dot.s2 { animation-delay: 0.65s; }
+  .mode-saving .akhort-dot.s3 { animation-delay: 0.975s; }
+  @keyframes eat {
+    0%   { transform: translate(156px, 0)  scale(1);   opacity: 1; }
+    78%  { transform: translate(8px,   0)  scale(1);   opacity: 1; }
+    88%  { transform: translate(8px,   0)  scale(0.3); opacity: 0; }
+    100% { transform: translate(156px, 0)  scale(0);   opacity: 0; }
+  }
+
+  .saved-label {
+    position: absolute; bottom: -16px; left: 0; right: 0; text-align: center;
+    font-size: 10px; color: white; font-weight: 500; opacity: 0; transition: opacity 0.2s;
+  }
+  .saved-label.show { opacity: 1; }
+
+  .controls { margin-top: 18px; display: flex; gap: 10px; }
+  button {
+    background: rgba(91,58,168,0.85); color: white; border: none; padding: 6px 14px;
+    border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+</style></head>
+<body>
+  <div>
+    <div class="lbl">Frame: saving (Pac-Man eating dots)</div>
+    <div class="stage">
+      <div class="akhort-pac-row mode-saving">
+        <div class="akhort-pac">
+          <div class="akhort-pac-body">
+            <div class="akhort-pac-half akhort-pac-top"></div>
+            <div class="akhort-pac-half akhort-pac-bottom"></div>
+          </div>
+        </div>
+        <div class="akhort-dots-track">
+          <div class="akhort-dot s0"></div>
+          <div class="akhort-dot s1"></div>
+          <div class="akhort-dot s2"></div>
+          <div class="akhort-dot s3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl">Frame: idle (after save, gentle float)</div>
+    <div class="stage">
+      <div class="akhort-pac-row mode-idle">
+        <div class="akhort-pac">
+          <div class="akhort-pac-body">
+            <div class="akhort-pac-half akhort-pac-top"></div>
+            <div class="akhort-pac-half akhort-pac-bottom"></div>
+          </div>
+        </div>
+        <div class="akhort-dots-track">
+          <div class="akhort-dot i0"></div>
+          <div class="akhort-dot i1"></div>
+          <div class="akhort-dot i2"></div>
+          <div class="akhort-dot i3"></div>
+        </div>
+      </div>
+      <div class="saved-label show" id="saved">Memory saved</div>
+    </div>
+  </div>
+</body></html>

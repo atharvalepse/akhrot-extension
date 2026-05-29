@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "Akhort",
+  "short_name": "Akhort",
+  "description": "Cross-AI memory layer — recall, inject, persist across every AI you use.",
+  "version": "0.1.0",
+  "action": {
+    "default_title": "Akhort",
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://34.44.188.233:8000/*",
+    "http://34.44.188.233:8080/*",
+    "http://127.0.0.1:8080/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "content_scripts": [
+    {
+      "js": [
+        "assets/main.ts-loader-D6TYWdtr.js"
+      ],
+      "matches": [
+        "*://claude.ai/*",
+        "*://chatgpt.com/*",
+        "*://chat.openai.com/*",
+        "*://gemini.google.com/*",
+        "*://perplexity.ai/*",
+        "*://*.perplexity.ai/*",
+        "*://grok.com/*",
+        "*://*.grok.com/*",
+        "*://copilot.microsoft.com/*",
+        "*://you.com/*",
+        "*://*.you.com/*",
+        "*://poe.com/*",
+        "*://huggingface.co/chat/*"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "*://*.grok.com/*",
+        "*://*.perplexity.ai/*",
+        "*://*.you.com/*",
+        "*://chat.openai.com/*",
+        "*://chatgpt.com/*",
+        "*://claude.ai/*",
+        "*://copilot.microsoft.com/*",
+        "*://gemini.google.com/*",
+        "*://grok.com/*",
+        "*://huggingface.co/*",
+        "*://perplexity.ai/*",
+        "*://poe.com/*",
+        "*://you.com/*"
+      ],
+      "resources": [
+        "assets/Wordmark-BKINz5Vc.js",
+        "assets/types-DoZn6rlS.js",
+        "assets/main.ts-dqYU-9Oh.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

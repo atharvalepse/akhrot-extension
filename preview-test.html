@@ -1,0 +1,129 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Akhort visual test</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700&family=Noto+Sans+Devanagari:wght@600&display=swap');
+  body { margin: 0; padding: 20px; background: #07070a; color: white; font-family: 'Noto Sans', sans-serif; display: flex; flex-direction: column; gap: 16px; }
+  .scene-bg {
+    position: relative; padding: 30px;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(167,139,250,0.5), transparent 40%),
+      radial-gradient(circle at 70% 70%, rgba(91,58,168,0.5), transparent 40%),
+      #07070a;
+  }
+
+  .wordmark { font-size: 14px; font-weight: 600; color: white; letter-spacing: -0.01em; display: inline-flex; align-items: baseline; line-height: 1; }
+  .wordmark .dev { font-family: 'Noto Sans Devanagari', sans-serif; font-weight: 600; }
+  .wordmark .latin { font-family: 'Noto Sans', sans-serif; font-weight: 600; }
+
+  /* === compact card (new structure) === */
+  .akhort-compact-card {
+    position: relative; width: 242px; height: 117.5px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: none; border-radius: 26.28px;
+    padding: 10px 14px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .akhort-compact-header { display: flex; align-items: center; justify-content: space-between; height: 18px; flex-shrink: 0; }
+  .akhort-menu-btn { width: 14px; height: 13.5px; background: transparent; border: none; padding: 0; display: flex; flex-direction: column; justify-content: space-between; opacity: 0.85; }
+  .akhort-menu-line { display: block; height: 1px; background: white; width: 100%; }
+  .akhort-pac-row { position: relative; width: 100%; height: 40px; display: flex; align-items: center; gap: 12px; margin: auto 0; padding-left: 4px; }
+  .akhort-pac { position: relative; width: 30.72px; height: 30.72px; flex-shrink: 0; }
+  .akhort-pac-body { position: relative; width: 30.72px; height: 30.72px; }
+  .akhort-pac-half { position: absolute; left: 0; width: 100%; height: 50%; background: white; }
+  .akhort-pac-top    { top: 0;    border-radius: 50% 50% 0 0 / 100% 100% 0 0; transform-origin: 50% 100%; transform: rotate(-28deg); }
+  .akhort-pac-bottom { bottom: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; transform-origin: 50% 0%;   transform: rotate( 28deg); }
+  .akhort-dots-track { position: relative; flex: 1; height: 40px; }
+  .akhort-dot { position: absolute; top: 50%; width: 8.09px; height: 8.09px; background: white; border-radius: 9999px; margin-top: -4.045px; }
+  .d0 { left: 60px; } .d1 { left: 92px; } .d2 { left: 124px; } .d3 { left: 156px; }
+
+  /* === expanded panel === */
+  .akhort-expanded {
+    width: 242px; height: 295px; background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px); border-radius: 26.28px;
+    padding: 14px 18px 12px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    color: white;
+  }
+  .akhort-expanded-header { font-size: 12px; font-weight: 600; padding: 0 4px; display: flex; justify-content: space-between; align-items: center; }
+  .akhort-save-now { background: transparent; border: none; color: #c4b1ff; font-size: 9px; font-weight: 500; padding: 2px 6px; border-radius: 4px; font-family: inherit; }
+  .akhort-divider { height: 0.5px; background: rgba(255,255,255,0.1); margin: 2px 0 4px; }
+  .akhort-inner-card { flex: 1; min-height: 0; background: #2B2B2B; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .akhort-inner-header { display: flex; justify-content: space-between; align-items: center; }
+  .akhort-context-title { font-size: 12px; font-weight: 700; }
+  .akhort-switch-pill { font-size: 10px; font-weight: 600; color: white; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 9999px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 4px; }
+  .akhort-mem-card { background: #2B2B2B; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; border: 1px solid transparent; margin-bottom: 7px; }
+  .akhort-mem-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .akhort-mem-title { font-size: 12px; font-weight: 500; }
+  .akhort-mem-date { font-size: 6px; font-weight: 700; color: #9C9C9C; }
+  .akhort-mem-desc { font-size: 6px; font-weight: 400; color: #9C9C9C; line-height: 1.5; }
+  .akhort-expanded-footer { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 2px; }
+  .akhort-dashboard-btn { width: 89px; height: 22px; background: #2B2B2B; border-radius: 11px; border: none; color: white; font-size: 10px; font-weight: 600; }
+</style></head>
+<body>
+
+  <h3 style="margin:0;color:#c4b1ff;">Compact card (new layout — wordmark + hamburger header)</h3>
+  <div class="scene-bg">
+    <div class="akhort-compact-card">
+      <div class="akhort-compact-header">
+        <span class="wordmark"><span class="dev">अ</span><span class="latin">khrot</span></span>
+        <button class="akhort-menu-btn">
+          <span class="akhort-menu-line"></span>
+          <span class="akhort-menu-line"></span>
+          <span class="akhort-menu-line"></span>
+        </button>
+      </div>
+      <div class="akhort-pac-row">
+        <div class="akhort-pac">
+          <div class="akhort-pac-body">
+            <div class="akhort-pac-half akhort-pac-top"></div>
+            <div class="akhort-pac-half akhort-pac-bottom"></div>
+          </div>
+        </div>
+        <div class="akhort-dots-track">
+          <div class="akhort-dot d0"></div><div class="akhort-dot d1"></div>
+          <div class="akhort-dot d2"></div><div class="akhort-dot d3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin:0;color:#c4b1ff;">Expanded panel (cleaned footer — wordmark only, no 3 dots)</h3>
+  <div class="scene-bg">
+    <div class="akhort-expanded">
+      <div class="akhort-expanded-header">
+        <span>Memories</span>
+        <button class="akhort-save-now">Save now</button>
+      </div>
+      <div class="akhort-divider"></div>
+      <div class="akhort-inner-card">
+        <div class="akhort-inner-header">
+          <div class="akhort-context-title">Chat Title</div>
+          <button class="akhort-switch-pill">Switch to ▾</button>
+        </div>
+        <div style="flex:1;min-height:0;overflow:auto;margin-right:-6px;padding-right:4px;">
+          <div class="akhort-mem-card">
+            <div class="akhort-mem-title-row">
+              <div class="akhort-mem-title">Pranav is Gay</div>
+              <div class="akhort-mem-date">26 May · 4:20</div>
+            </div>
+            <div class="akhort-mem-desc">smfs mounts your Supermemory container as a real directory. Read it with ls, cat, and grep — sync, search, and a live profile included.</div>
+          </div>
+          <div class="akhort-mem-card">
+            <div class="akhort-mem-title-row">
+              <div class="akhort-mem-title">Pranav is Bi</div>
+              <div class="akhort-mem-date">25 May · 2:20</div>
+            </div>
+            <div class="akhort-mem-desc">smfs mounts your Supermemory container as a real directory. Read it with ls, cat, and grep — sync, search, and a live profile included.</div>
+          </div>
+        </div>
+      </div>
+      <div class="akhort-expanded-footer">
+        <span class="wordmark"><span class="dev">अ</span><span class="latin">khrot</span></span>
+        <button class="akhort-dashboard-btn">Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+</body></html>

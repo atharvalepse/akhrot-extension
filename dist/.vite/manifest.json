@@ -1,0 +1,55 @@
+{
+  "../../../../../@crx/manifest": {
+    "file": "assets/crx-manifest.js-B6vWsL1j.js",
+    "name": "crx-manifest.js",
+    "src": "../../../../../@crx/manifest",
+    "isEntry": true
+  },
+  "_Wordmark-BKINz5Vc.js": {
+    "file": "assets/Wordmark-BKINz5Vc.js",
+    "name": "Wordmark",
+    "imports": [
+      "_types-DoZn6rlS.js"
+    ]
+  },
+  "_types-DoZn6rlS.js": {
+    "file": "assets/types-DoZn6rlS.js",
+    "name": "types"
+  },
+  "main.ts-loader.js": {
+    "file": "assets/main.ts-loader-D6TYWdtr.js",
+    "src": "main.ts-loader.js"
+  },
+  "src/background/service-worker.ts": {
+    "file": "assets/service-worker.ts-FrDOXJRu.js",
+    "name": "service-worker.ts",
+    "src": "src/background/service-worker.ts",
+    "isEntry": true,
+    "imports": [
+      "_types-DoZn6rlS.js"
+    ]
+  },
+  "src/content/main.ts": {
+    "file": "assets/main.ts-dqYU-9Oh.js",
+    "name": "main.ts",
+    "src": "src/content/main.ts",
+    "isEntry": true,
+    "imports": [
+      "_Wordmark-BKINz5Vc.js",
+      "_types-DoZn6rlS.js"
+    ]
+  },
+  "src/popup/index.html": {
+    "file": "assets/index.html-CxuPq6kc.js",
+    "name": "index.html",
+    "src": "src/popup/index.html",
+    "isEntry": true,
+    "imports": [
+      "_Wordmark-BKINz5Vc.js",
+      "_types-DoZn6rlS.js"
+    ],
+    "css": [
+      "assets/index-BeHFYSkB.css"
+    ]
+  }
+}

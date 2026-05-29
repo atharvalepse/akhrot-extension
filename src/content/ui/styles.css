@@ -1,0 +1,649 @@
+/* Akhort — panel styles. Imported as ?inline and injected into the shadow root
+   by src/content/shadow.ts. All visual constants match the Figma spec. */
+
+/* The shadow host already has `all: initial`; everything below targets the
+   mount tree inside the shadow root. */
+
+.akhort-stage {
+  position: relative;
+  pointer-events: none;
+}
+.akhort-stage > * { pointer-events: auto; }
+
+/* =================== Compact card (UI states 1 + 2) =================== */
+
+.akhort-compact-wrap {
+  position: relative;
+  width: 242px;
+  height: 117.5px;
+}
+
+/* Second offset card layer (hover-only "stacked glass"). Same folder-tab
+   shape as the main card so the stacked depth looks like real folders. */
+.akhort-compact-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 242px;
+  height: 117.5px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  pointer-events: none;
+  clip-path: url(#akhort-folder-compact);
+  -webkit-clip-path: url(#akhort-folder-compact);
+}
+
+/* Main compact card — folder-tab shape per Frame 1 (tab on top-left holds
+   the wordmark; hamburger sits in the top-right of the body section). */
+.akhort-compact-card {
+  position: relative;
+  width: 242px;
+  height: 117.5px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  /* clip-path crops the box-shadow to the clipped region, so use a drop
+     shadow that lives outside the clipped element instead — via filter on
+     the wrap if needed. For now box-shadow is fine in Chrome which paints
+     the shadow first. */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: inherit;
+  clip-path: url(#akhort-folder-compact);
+  -webkit-clip-path: url(#akhort-folder-compact);
+}
+
+/* Wordmark sits in the TAB portion (top-left, y < 31.5). */
+.akhort-compact-wordmark {
+  position: absolute;
+  left: 17px;
+  top: 9px;
+  pointer-events: none;
+}
+
+/* Hamburger sits in the top-right of the BODY portion (top-right of the
+   card lies inside the curved step at roughly y=42 right=14). */
+.akhort-compact-menu-wrap {
+  position: absolute;
+  right: 14px;
+  top: 38px;
+}
+
+/* Hamburger / dismiss button — 3 horizontal lines, 14×13.5 box per Frame 1. */
+.akhort-menu-btn {
+  width: 14px;
+  height: 13.5px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+.akhort-menu-btn:hover { opacity: 1; }
+.akhort-menu-line {
+  display: block;
+  height: 1px;
+  background: white;
+  width: 100%;
+}
+
+/* =================== Pac-Man row =================== */
+
+/* Inside the compact card, the pac-row is absolutely placed in the lower
+   body so the folder-tab clip doesn't disturb it. Elsewhere (e.g. the
+   expanded panel mid-card) the default relative layout still applies via
+   the override below. */
+.akhort-pac-row {
+  position: absolute;
+  left: 16px;
+  bottom: 22px;
+  width: 210px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.akhort-pac {
+  position: relative;
+  width: 30.72px;
+  height: 30.72px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pac-Man body — two HTML semicircles rotated around the circle's center
+   via CSS keyframes. No SVG, no conic-gradient, no JS animation loop. The
+   top half (a rectangle 30.72×15.36 rounded into a top semicircle) rotates
+   around its bottom-center, which IS the circle's center. Tilted -28deg,
+   its right edge lifts and the mouth opens on the right. Bottom mirrors. */
+.akhort-pac-body {
+  position: relative;
+  width: 30.72px;
+  height: 30.72px;
+  flex-shrink: 0;
+}
+.akhort-pac-half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: white;
+  backface-visibility: hidden;
+}
+.akhort-pac-top {
+  top: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform-origin: 50% 100%;
+}
+.akhort-pac-bottom {
+  bottom: 0;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform-origin: 50% 0%;
+}
+
+.akhort-pac-mode-idle .akhort-pac-top    { animation: akhort-pac-top-idle    1.4s ease-in-out infinite; }
+.akhort-pac-mode-idle .akhort-pac-bottom { animation: akhort-pac-bottom-idle 1.4s ease-in-out infinite; }
+
+.akhort-pac-mode-saving .akhort-pac-top    { animation: akhort-pac-top-saving    0.34s ease-in-out infinite; }
+.akhort-pac-mode-saving .akhort-pac-bottom { animation: akhort-pac-bottom-saving 0.34s ease-in-out infinite; }
+
+@keyframes akhort-pac-top-idle {
+  0%, 100% { transform: rotate(-28deg); }
+  50%      { transform: rotate(-4deg); }
+}
+@keyframes akhort-pac-bottom-idle {
+  0%, 100% { transform: rotate(28deg); }
+  50%      { transform: rotate(4deg); }
+}
+@keyframes akhort-pac-top-saving {
+  0%, 100% { transform: rotate(-34deg); }
+  50%      { transform: rotate(-2deg); }
+}
+@keyframes akhort-pac-bottom-saving {
+  0%, 100% { transform: rotate(34deg); }
+  50%      { transform: rotate(2deg); }
+}
+
+.akhort-dots-track {
+  position: relative;
+  flex: 1;
+  height: 40px;
+}
+
+.akhort-dot {
+  position: absolute;
+  top: 50%;
+  width: 8.09px;
+  height: 8.09px;
+  background: white;
+  border-radius: 9999px;
+  margin-top: -4.045px;
+  will-change: transform, opacity;
+}
+
+.akhort-saved-label {
+  position: absolute;
+  bottom: -14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  color: white;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+/* =================== Expanded panel (UI states 3 + 4) =================== */
+
+/* Expanded panel — same folder-tab silhouette as the compact card, scaled
+   to 242×295. The "Memories" header lives in the tab portion; the body
+   curves down on the right from y=31.5 to y=57.78, so the inner card
+   starts at padding-top: 60 to avoid the curve clipping its top-right. */
+.akhort-expanded {
+  width: 242px;
+  height: 295px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 60px 18px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  color: white;
+  clip-path: url(#akhort-folder-expanded);
+  -webkit-clip-path: url(#akhort-folder-expanded);
+}
+
+/* "Memories" / "Sign in" label sits in the tab. The tab at y=9 covers
+   x=0..~84, so the label fits left-aligned inside it. */
+.akhort-expanded-header {
+  position: absolute;
+  left: 26px;
+  top: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* "Save now" lives inline in the inner-card header next to "Switch to" —
+   icon-only (the inner row already carries Memories/MCP tabs + Switch pill
+   so a text button overflows). Tooltip + aria-label carry the meaning. */
+.akhort-inner-actions { display: inline-flex; align-items: center; gap: 6px; }
+.akhort-save-now {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: transparent;
+  border: none;
+  color: #c4b1ff;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+  font-family: inherit;
+}
+.akhort-save-now:hover { background: rgba(196, 177, 255, 0.18); color: white; }
+
+.akhort-divider {
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.1);
+  width: 100%;
+  margin: 2px 0 4px;
+}
+
+/* Inner card sits inside the outer folder shape. Per Frame 3 the inner
+   area should not feel like a separate solid block — match the outer's
+   translucent glass with a touch more darkness so the memory cards inside
+   read as primary content. */
+.akhort-inner-card {
+  flex: 1;
+  min-height: 0;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.akhort-inner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.akhort-context-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+
+.akhort-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.akhort-switch-pill:hover { background: rgba(255, 255, 255, 0.14); }
+
+.akhort-inner-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -6px;
+  padding-right: 4px;
+}
+.akhort-inner-body::-webkit-scrollbar { width: 4px; }
+.akhort-inner-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
+
+.akhort-mem-list { display: flex; flex-direction: column; gap: 7px; }
+
+.akhort-mem-card {
+  background: #2B2B2B;
+  border-radius: 12px;
+  padding: 8px 10px;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+}
+.akhort-mem-card:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: #313131;
+}
+
+.akhort-mem-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.akhort-mem-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.akhort-mem-date {
+  font-size: 6px;
+  font-weight: 700;
+  color: #9C9C9C;
+  flex-shrink: 0;
+}
+
+.akhort-mem-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.akhort-mem-conf {
+  font-size: 6px;
+  font-weight: 700;
+  color: #9C9C9C;
+  padding: 0 3px;
+}
+.akhort-mem-pin, .akhort-mem-del {
+  background: transparent;
+  border: none;
+  color: #9C9C9C;
+  font-size: 11px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  cursor: pointer;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  opacity: 0.5;
+  transition: opacity 0.15s, color 0.15s;
+}
+.akhort-mem-card:hover .akhort-mem-pin,
+.akhort-mem-card:hover .akhort-mem-del { opacity: 1; }
+.akhort-mem-pin.is-on { opacity: 1; color: #f5b342; }
+.akhort-mem-pin:hover { color: #f5b342; }
+.akhort-mem-del:hover { color: #f59ab0; }
+.akhort-mem-card.is-pinned { border-color: rgba(245, 179, 66, 0.35); }
+
+.akhort-mem-desc {
+  font-size: 6px;
+  font-weight: 400;
+  color: #9C9C9C;
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.akhort-empty {
+  font-size: 10px;
+  color: #9C9C9C;
+  padding: 16px 4px;
+  text-align: center;
+}
+
+/* AI switcher list (UI state 4) */
+.akhort-ai-list { display: flex; flex-direction: column; }
+.akhort-ai-row {
+  height: 22px;
+  padding-left: 31px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  font-size: 8px;
+  font-weight: 500;
+  color: white;
+  background: transparent;
+  border: none;
+  border-top: 0.5px solid #1E1E1E;
+  cursor: pointer;
+  font-family: inherit;
+}
+.akhort-ai-row.akhort-ai-row-first { border-top: none; }
+.akhort-ai-row:hover { background: rgba(255, 255, 255, 0.04); }
+.akhort-ai-empty {
+  font-size: 8px;
+  color: #9C9C9C;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+/* Footer */
+.akhort-expanded-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 4px 4px 2px;
+}
+
+.akhort-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.akhort-footer-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.akhort-footer-dots span {
+  width: 3.75px;
+  height: 3.75px;
+  background: white;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+.akhort-dashboard-btn {
+  width: 89px;
+  height: 22px;
+  background: #2B2B2B;
+  border-radius: 11px;
+  border: none;
+  color: white;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.akhort-dashboard-btn:hover { background: #353535; }
+
+/* =================== Tabs (Memories / MCP) =================== */
+
+.akhort-tabs { display: inline-flex; gap: 10px; }
+.akhort-tab {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9C9C9C;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.akhort-tab.is-active { color: white; }
+
+/* =================== MCP panel =================== */
+
+.akhort-mcp { display: flex; flex-direction: column; gap: 8px; }
+
+.akhort-mcp-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.akhort-mcp-statusdot {
+  width: 7px; height: 7px; border-radius: 9999px;
+  background: #6b6b6b; flex-shrink: 0;
+}
+.akhort-mcp-statusdot[data-on="true"] { background: #4ade80; }
+.akhort-mcp-statustext { font-size: 9px; color: #9C9C9C; flex: 1; }
+.akhort-mcp-mini {
+  font-size: 9px; font-weight: 600; color: white;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px; padding: 2px 7px; cursor: pointer; font-family: inherit;
+}
+.akhort-mcp-mini:hover { background: rgba(255, 255, 255, 0.14); }
+
+.akhort-mcp-errors { display: flex; flex-direction: column; gap: 4px; }
+.akhort-mcp-error {
+  font-size: 8px; color: #f59ab0; line-height: 1.4;
+  background: rgba(245, 154, 176, 0.08); border-radius: 6px; padding: 4px 6px;
+}
+
+.akhort-mcp-pending {
+  display: flex; flex-direction: column; gap: 4px;
+  background: rgba(109, 72, 196, 0.12);
+  border: 1px solid rgba(109, 72, 196, 0.4);
+  border-radius: 8px; padding: 6px 8px;
+}
+.akhort-mcp-pending-head { font-size: 9px; font-weight: 700; color: #c4b1ff; }
+.akhort-mcp-pending-row { display: flex; align-items: center; gap: 6px; }
+.akhort-mcp-pending-name { flex: 1; font-size: 10px; color: white; font-weight: 600; }
+.akhort-mcp-run {
+  font-size: 9px; font-weight: 700; color: white;
+  background: #5b3aa8; border: 1px solid #6d48c4; border-radius: 6px;
+  padding: 2px 10px; cursor: pointer; font-family: inherit;
+}
+.akhort-mcp-run:hover { background: #6d48c4; }
+
+.akhort-mcp-tools { display: flex; flex-direction: column; gap: 5px; }
+.akhort-mcp-tool {
+  background: #232323; border-radius: 8px; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.akhort-mcp-tool-name { font-size: 10px; font-weight: 600; color: white; }
+.akhort-mcp-tool-desc {
+  font-size: 8px; color: #9C9C9C; line-height: 1.4;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+
+.akhort-mcp-insert {
+  width: 100%; height: 26px; border-radius: 8px;
+  background: #5b3aa8; border: 1px solid #6d48c4; color: white;
+  font-size: 10px; font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.akhort-mcp-insert:hover { background: #6d48c4; }
+.akhort-mcp-insert:disabled { opacity: 0.5; cursor: default; }
+
+.akhort-mcp-toggles {
+  display: flex; flex-direction: column; gap: 4px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1); padding-top: 8px; margin-top: 2px;
+}
+.akhort-mcp-toggle {
+  display: flex; align-items: center; gap: 7px;
+  background: transparent; border: none; padding: 0; cursor: pointer; font-family: inherit;
+}
+.akhort-mcp-toggle.is-disabled { opacity: 0.45; cursor: default; }
+.akhort-mcp-toggle-track {
+  position: relative; width: 22px; height: 12px; border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18); flex-shrink: 0; transition: background 0.15s;
+}
+.akhort-mcp-toggle.is-on .akhort-mcp-toggle-track { background: #6d48c4; }
+.akhort-mcp-toggle-thumb {
+  position: absolute; top: 1.5px; left: 1.5px; width: 9px; height: 9px;
+  border-radius: 9999px; background: white; transition: transform 0.15s;
+}
+.akhort-mcp-toggle.is-on .akhort-mcp-toggle-thumb { transform: translateX(10px); }
+.akhort-mcp-toggle-label { font-size: 9px; color: white; }
+
+/* =================== Sign-in surfaces =================== */
+
+.akhort-signin-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 500;
+  color: #c4b1ff;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+.akhort-signin { padding: 4px 6px 8px; display: flex; flex-direction: column; gap: 8px; }
+.akhort-signin-tabs { display: flex; gap: 6px; }
+.akhort-signin-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #9C9C9C;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 0;
+  cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  font-family: inherit;
+}
+.akhort-signin-tab.is-active { color: white; border-bottom-color: #a78bfa; }
+.akhort-signin-form { display: flex; flex-direction: column; gap: 6px; }
+.akhort-signin-input {
+  background: #1a1a1f;
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-family: inherit;
+  outline: none;
+}
+.akhort-signin-input:focus { border-color: #a78bfa; }
+.akhort-signin-submit {
+  background: #5b3aa8;
+  color: white;
+  border: 1px solid #6d48c4;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.akhort-signin-submit:hover:not(:disabled) { background: #6d48c4; }
+.akhort-signin-submit:disabled { opacity: 0.6; cursor: default; }
+.akhort-signin-error { font-size: 9px; color: #f59ab0; min-height: 12px; }

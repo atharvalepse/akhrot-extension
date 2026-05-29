@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Popup folder-tab check</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@500;600;700&family=Noto+Sans+Devanagari:wght@600&display=swap');
+  html, body { margin: 0; padding: 0; width: 280px; min-height: 340px; background: #07070a; color: white; font-family: 'Noto Sans', sans-serif; }
+  body { padding: 0; }
+  * { box-sizing: border-box; }
+
+  .pop-scene { position: relative; width: 280px; height: 340px; overflow: hidden; background: #07070a; }
+  .pop-blobs { display: none; }
+  .pop-glass-card {
+    position: absolute; inset: 19px; width: 242px; height: 302px;
+    background: rgba(255,255,255,0.05);
+    border: none;
+    backdrop-filter: blur(40px) saturate(180%);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    padding: 50px 14px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+    clip-path: url(#akhort-folder-popup);
+  }
+  .pop-header { position: absolute; left: 16px; top: 8px; padding: 0; }
+  .wordmark { font-size: 22px; font-weight: 600; color: white; letter-spacing: -0.01em; display: inline-flex; align-items: baseline; line-height: 1; }
+  .wordmark .dev { font-family: 'Noto Sans Devanagari', sans-serif; }
+  .wordmark .latin { font-family: 'Noto Sans', sans-serif; }
+  .pop-user-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 4px 0; }
+  .pop-greet { font-size: 11px; font-weight: 600; }
+  .pop-email { font-size: 9px; font-weight: 700; color: #9C9C9C; }
+  .pop-div { height: 0.5px; background: rgba(255,255,255,0.18); margin: 4px 4px 6px; }
+  .pop-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .pop-settings { background: #2B2B2B; border-radius: 12px; padding: 4px 16px; width: 218px; align-self: center; }
+  .pop-row { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+  .pop-label { font-size: 10px; font-weight: 500; }
+  .pop-tg { width: 27px; height: 13px; background: rgba(255,255,255,0.10); border: none; border-radius: 7px; position: relative; padding: 0; }
+  .pop-tg.on { background: rgba(91,58,168,0.85); }
+  .pop-tg-d { position: absolute; top: 2px; left: 2px; width: 9px; height: 9px; background: #9c9c9c; border-radius: 9999px; }
+  .pop-tg.on .pop-tg-d { left: 16px; background: white; }
+  .pop-rsep { height: 0.5px; background: rgba(255,255,255,0.08); }
+  .pop-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px 0; }
+  .pop-signout { background: transparent; border: none; color: #9C9C9C; font-size: 9px; }
+  .pop-dash { width: 89px; height: 22px; background: #2B2B2B; border: none; border-radius: 11px; color: white; font-size: 10px; font-weight: 600; }
+</style></head>
+<body>
+  <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <clipPath id="akhort-folder-popup" clipPathUnits="userSpaceOnUse">
+        <path d="M 0 26.277 C 0 11.764, 11.7644 0, 26.277 0 L 83.649 0 C 91.757 0, 99.412 3.7437, 104.39 10.1444 L 113.11 21.3558 C 118.088 27.7564, 125.743 31.5, 133.851 31.5 H 215.723 C 230.236 31.5, 242 43.265, 242 57.777 V 275.723 C 242 290.236, 230.236 302, 215.723 302 H 26.277 C 11.7644 302, 0 290.236, 0 275.723 V 26.277 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <div class="pop-scene">
+    <div class="pop-blobs"></div>
+    <div class="pop-glass-card">
+      <div class="pop-header"><span class="wordmark"><span class="dev">अ</span><span class="latin">khrot</span></span></div>
+      <div class="pop-user-row">
+        <div class="pop-greet">Hi, Pranav</div>
+        <div class="pop-email">pranavy235@gmail.com</div>
+      </div>
+      <div class="pop-div"></div>
+      <div class="pop-scroll">
+        <div class="pop-settings">
+          <div class="pop-row"><div class="pop-label">Enabled</div><button class="pop-tg"><span class="pop-tg-d"></span></button></div>
+          <div class="pop-rsep"></div>
+          <div class="pop-row"><div class="pop-label">Auto-inject on type</div><button class="pop-tg"><span class="pop-tg-d"></span></button></div>
+          <div class="pop-rsep"></div>
+          <div class="pop-row"><div class="pop-label">Show Panel</div><button class="pop-tg"><span class="pop-tg-d"></span></button></div>
+          <div class="pop-rsep"></div>
+          <div class="pop-row"><div class="pop-label">ingest after response</div><button class="pop-tg"><span class="pop-tg-d"></span></button></div>
+        </div>
+      </div>
+      <div class="pop-footer">
+        <button class="pop-signout">Sign out</button>
+        <button class="pop-dash">Dashboard</button>
+      </div>
+    </div>
+  </div>
+</body></html>
