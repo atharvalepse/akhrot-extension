@@ -4,7 +4,7 @@
 // panel UI updates reactively via useExtensionState().
 
 import type { Adapter } from "./adapters";
-import { stripGmlBlock, attachAsFile } from "./adapters";
+import { stripGmlBlock } from "./adapters";
 import { isMcpBusy } from "./mcp/loop";
 import { translate } from "./translator";
 import type { TranslateResult } from "./translator";
@@ -38,12 +38,13 @@ const RESP_QUIET_MS = 2500;
 // Enter. 800ms left too much room for the race where the user sent first
 // and the late inject landed in the cleared input.
 const TEXT_DEBOUNCE_MS = 250;
-// Hard ceiling on how long Pac-Man stays in "saving" mode if the backend
-// hangs entirely. The LLM ingest path budgets up to 90s in the SW, but
-// 60s here is the visual safety cap (better to drop the spinner than to
-// chomp forever). Under normal load, K_SAVING flips off as soon as the
-// real INGEST roundtrip + LIST_MEMORIES refresh both complete.
-const SAVING_FALLBACK_MS = 60_000;
+// Hard ceiling on how long Pac-Man stays in "saving" mode. Originally 60s
+// to give the LLM extractor every chance to surface a fact, but in practice
+// either (a) SDP returns matches in ~1s and pac-man stops, or (b) the LLM
+// path runs in the background and Pac-Man chomps with nothing to show. 12s
+// is a better trade-off: long enough for SDP + the first wave of LLM facts,
+// short enough that the spinner doesn't outlast the user's interest.
+const SAVING_FALLBACK_MS = 12_000;
 
 export function startOrchestrator(adapter: Adapter): () => void {
   const state: OrchestratorState = {
@@ -141,10 +142,13 @@ export function startOrchestrator(adapter: Adapter): () => void {
    */
   function injectTranslated(box: HTMLElement, t: TranslateResult): "file" | "text" {
     const summary = `${t.facts} fact(s) in ${t.clusters} cluster(s), ${t.tokenEstimate} tokens, ${t.format}`;
-    if (t.file && attachAsFile(box, t.block, t.file.name, t.file.mimeType)) {
-      console.info(`[akhort] inject → attached as ${t.file.name} (${summary})`);
-      return "file";
-    }
+    // We previously tried to drop the context as a synthetic file
+    // (`attachAsFile`). On ChatGPT in particular, the composer DID accept
+    // the drop — but then ChatGPT showed its "you can add 5 more files"
+    // attachment overlay, which read to users as "the extension is asking
+    // me for more files". The same behaviour broke on Gemini's newer
+    // composer. Text injection works on every site we support, costs the
+    // same number of tokens, and never trips the attachment chrome.
     adapter.injectIntoInput(box, t.block);
     console.info(`[akhort] inject → pasted as text (${summary})`);
     return "text";
@@ -328,8 +332,13 @@ export function startOrchestrator(adapter: Adapter): () => void {
   // Poll-id token so a newer ingest can invalidate an older still-polling
   // run. Increment on each ingest; older loops abort when they see it move.
   let ingestPollId = 0;
-  const ASYNC_POLL_INTERVAL_MS = 5_000;
-  const ASYNC_POLL_TIMEOUT_MS  = 60_000;
+  // Async LLM extraction often surfaces a fact within 5-10s; if it hasn't by
+  // 12s, the user has almost certainly moved on. Match SAVING_FALLBACK_MS
+  // so Pac-Man doesn't outlive the poll loop. The memory still lands in
+  // the background — the panel picks it up on its next /api/memories
+  // refresh — we just stop pretending we're "still saving".
+  const ASYNC_POLL_INTERVAL_MS = 3_000;
+  const ASYNC_POLL_TIMEOUT_MS  = 12_000;
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
   async function ingestNow(userQuery: string, reply: string) {

@@ -72,12 +72,17 @@ export const DEFAULT_SETTINGS: Settings = {
   autoInject: true,
   showPanel: true,
   ingestAfterResponse: true,
-  // Hallucination defenses ON by default — backend is shipping ~47%
-  // hallucinated facts (verified May 2026). These three filters block the
-  // worst of it before context reaches the chat AI.
-  minConfidence: 0.65,
+  // Defaults tuned to the confidence distribution the backend actually
+  // produces: SDP extractions land at 0.50–0.60 and LLM-extracted facts
+  // at 0.60+. The previous 0.65 floor + always-on overlap filter dropped
+  // every memory client-side, so cross-AI recall looked completely broken
+  // (memory saved on Claude, queried on ChatGPT → filtered locally before
+  // it reached the prompt). The backend's vector search + reranker already
+  // handles relevance; the client doesn't need a second over-conservative
+  // pass. Users who want the strict filter can enable it from Settings.
+  minConfidence: 0.4,
   strictMode: false,
-  hallucinationFilter: true,
+  hallucinationFilter: false,
   // Full-auto by default (matches MCP SuperAssistant's UX expectations).
   mcpEnabled: true,
   mcpAutoExecute: true,
