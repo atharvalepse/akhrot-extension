@@ -163,11 +163,24 @@ export function attachAsFile(
 
   // Try drop event — primary path. If the page handler calls preventDefault()
   // (the signal that it consumed the drop), dispatchEvent returns false.
+  //
+  // Whatever happens, we MUST emit a matching `dragleave` + `dragend` so the
+  // site's drop overlay clears. Without that, Claude/ChatGPT/Gemini see only
+  // `dragenter`+`dragover` and keep their "Drop files here" indicator stuck
+  // on screen — which is what the user reports as "asking for more files to
+  // be dropped" forever.
+  const clearOverlay = () => {
+    try {
+      target.dispatchEvent(new DragEvent("dragleave", { bubbles: true, cancelable: true }));
+      target.dispatchEvent(new DragEvent("dragend",   { bubbles: true, cancelable: true }));
+    } catch { /* ignore */ }
+  };
+
   try {
     target.dispatchEvent(new DragEvent("dragenter", { dataTransfer: dt, bubbles: true, cancelable: true }));
     target.dispatchEvent(new DragEvent("dragover",  { dataTransfer: dt, bubbles: true, cancelable: true }));
     const dropAccepted = !target.dispatchEvent(new DragEvent("drop",      { dataTransfer: dt, bubbles: true, cancelable: true }));
-    if (dropAccepted) return true;
+    if (dropAccepted) { clearOverlay(); return true; }
   } catch { /* dispatch threw — fall through to paste */ }
 
   // Fallback: synthetic paste event. ChatGPT and a few others handle file
@@ -176,9 +189,13 @@ export function attachAsFile(
     const pasteAccepted = !target.dispatchEvent(
       new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true })
     );
-    if (pasteAccepted) return true;
+    if (pasteAccepted) { clearOverlay(); return true; }
   } catch { /* ignore */ }
 
+  // Neither drop nor paste was accepted — caller will fall back to text
+  // injection. Either way, clear the overlay so the user isn't left staring
+  // at a "Drop files here" prompt that nothing satisfies.
+  clearOverlay();
   return false;
 }
 

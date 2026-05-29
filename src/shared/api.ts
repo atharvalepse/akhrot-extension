@@ -3,7 +3,13 @@
 
 import type { Memory } from "./types";
 
-export const API_BASE = "http://34.44.188.233:8000";
+// The production API is fronted by nginx + Let's Encrypt at akhrots.com
+// (which proxies /api/* and /auth/* to FastAPI on :8000). Talking to the raw
+// VM IP over HTTP technically works but is brittle — no TLS, pinned to one
+// machine, and Chrome's Private Network Access could start blocking it from
+// extension contexts in a future version. The host_permissions entry already
+// allows https://akhrots.com/* so we just talk to the public hostname.
+export const API_BASE = "https://akhrots.com";
 // The live backend mounts memory routes under /api. Bare /memory/* returns 404
 // even with a valid token (the 401 you see without one comes from the auth
 // middleware short-circuiting before route resolution — misleading).
