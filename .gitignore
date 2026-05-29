@@ -1,0 +1,5 @@
+
+# private extension signing key
+scripts/ext-key.pem
+node_modules/
+dist/

@@ -345,6 +345,53 @@ async function handleMcpReconnect(): Promise<McpStatusResult> {
 // ---------- router ----------
 // Bug-avoidance rule #4: parameter is `request`, not `msg`.
 
+// ---------- externally-connectable: dashboard → extension token push ----------
+// The akhrots.com /app dashboard calls `chrome.runtime.sendMessage(extId, …)`
+// with the user's freshly-minted MCP key after they click "Sign extension in".
+// We accept it only from the origins listed in the manifest's
+// `externally_connectable.matches` (Chrome enforces that automatically), then
+// verify via /auth/me before persisting — so we never store a token that
+// doesn't authenticate against the API the user just signed into.
+
+interface ExternalBind { type: "AKHROT_BIND"; token: string; user_id?: string }
+interface ExternalPing { type: "AKHROT_PING" }
+
+chrome.runtime.onMessageExternal.addListener((message: ExternalBind | ExternalPing, sender, sendResponse) => {
+  // Belt-and-braces — Chrome already filters via the manifest allowlist.
+  const origin = sender.origin || sender.url || "";
+  const ok = origin.startsWith("https://akhrots.com") || origin.startsWith("https://www.akhrots.com");
+  if (!ok) { sendResponse({ ok: false, error: "untrusted origin" }); return false; }
+
+  (async () => {
+    try {
+      if (message?.type === "AKHROT_PING") {
+        sendResponse({ ok: true, installed: true });
+        return;
+      }
+      if (message?.type !== "AKHROT_BIND" || typeof message.token !== "string" || !message.token) {
+        sendResponse({ ok: false, error: "missing token" });
+        return;
+      }
+      // Verify the pushed token actually works before we replace any existing
+      // session. If it doesn't authenticate, the dashboard is misconfigured —
+      // surface the error rather than silently breaking the user's existing
+      // sign-in.
+      await setToken(message.token);
+      const v = await handleVerifyToken();
+      if (!v.valid) {
+        await setToken(null);
+        sendResponse({ ok: false, error: v.error || "token didn't verify against /auth/me" });
+        return;
+      }
+      sendResponse({ ok: true, user: v.user });
+    } catch (e) {
+      const err = e as { message?: string };
+      sendResponse({ ok: false, error: err?.message ?? String(e) });
+    }
+  })();
+  return true; // keep the channel open for async sendResponse
+});
+
 chrome.runtime.onMessage.addListener((request: RequestMessage, _sender, sendResponse) => {
   (async () => {
     try {
